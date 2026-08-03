@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RackMatch — Trouve ton hébergeur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            purple: '#673DE6',
+            purpledark: '#4C2FB0',
+            purplesoft: '#F4F1FE',
+            ink: '#10121C',
+            inksoft: '#5B5E72',
+            line: '#E7E4F7',
+            lime: '#C3F53C',
+          },
+          fontFamily: {
+            display: ['"Poppins"', 'sans-serif'],
+            body: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          borderRadius: { '4xl': '2rem' },
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: #FFFFFF;
+    }
+
+    .chip input:checked+span {
+      background: #673DE6;
+      color: #fff;
+      border-color: #673DE6;
+    }
+
+    .chip input:checked+span i {
+      color: #fff;
+    }
+
+    .chip span {
+      transition: all .15s ease;
+    }
+
+    .fade-in {
+      animation: fadeIn .4s ease both;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #E7E4F7;
+      border-radius: 4px;
+    }
+
+    .bar-track {
+      background: #EFEBFB;
+    }
+
+    .blob {
+      background: radial-gradient(closest-side, rgba(103, 61, 230, .16), rgba(103, 61, 230, 0));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+
+<body class="font-body text-ink min-h-screen">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 backdrop-blur bg-white/85 border-b border-line">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-purple flex items-center justify-center">
+          <i class="fa-solid fa-server text-white text-sm"></i>
+        </div>
+        <div>
+          <p class="font-display font-800 text-lg tracking-tight leading-none">RackMatch</p>
+          <p class="text-[11px] font-mono text-inksoft leading-none mt-1">host-selector</p>
+        </div>
+      </div>
+      <a href="#createur"
+        class="hidden md:inline-flex items-center gap-2 text-sm font-display font-600 text-ink hover:text-purple transition-colors">
+        <i class="fa-solid fa-circle-user text-purple"></i> À propos du créateur
+      </a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="relative overflow-hidden">
+    <div class="blob absolute -top-32 -right-32 w-[500px] h-[500px] rounded-full pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-5 md:px-8 pt-16 pb-10 relative">
+      <span
+        class="inline-flex items-center gap-2 bg-purplesoft text-purple text-xs font-display font-600 px-4 py-1.5 rounded-full mb-5">
+        <i class="fa-solid fa-bolt"></i> Sélecteur d'hébergement gratuit
+      </span>
+      <h1 class="font-display text-4xl md:text-6xl font-800 tracking-tight max-w-3xl leading-[1.08]">
+        Coche tes critères.<br>On te trouve le <span class="text-purple">bon hébergeur</span>.
+      </h1>
+      <p class="text-inksoft mt-5 max-w-2xl text-[16px] leading-relaxed">
+        Stack technique, budget, localisation, type d'hébergement : renseigne ton projet ci-dessous,
+        le classement se met à jour en direct avec avantages, inconvénients et lien vers chaque offre.
+      </p>
+    </div>
+  </section>
+
+  <!-- MAIN -->
+  <main class="max-w-7xl mx-auto px-5 md:px-8 pb-20 grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-6">
+
+    <!-- FILTERS PANEL -->
+    <aside
+      class="lg:sticky lg:top-24 h-fit bg-white border border-line rounded-3xl p-6 space-y-7 shadow-[0_10px_30px_-15px_rgba(103,61,230,0.25)]">
+
+      <label class="flex items-center justify-between gap-3 bg-purplesoft rounded-2xl p-4 cursor-pointer">
+        <span class="flex items-center gap-2">
+          <i class="fa-solid fa-gift text-purple"></i>
+          <span class="font-display font-700 text-sm">Gratuits uniquement</span>
+        </span>
+        <span class="relative inline-block w-11 h-6">
+          <input type="checkbox" id="free-only" class="peer sr-only">
+          <span class="absolute inset-0 rounded-full bg-line peer-checked:bg-purple transition-colors"></span>
+          <span
+            class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+        </span>
+      </label>
+
+      <div>
+        <h2 class="font-display font-700 text-sm tracking-wide flex items-center gap-2 mb-3">
+          <span class="w-6 h-6 rounded-lg bg-purplesoft flex items-center justify-center"><i
+              class="fa-solid fa-code text-purple text-xs"></i></span>
+          Technologie(s)
+        </h2>
+        <div id="tech-group" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div>
+        <h2 class="font-display font-700 text-sm tracking-wide flex items-center gap-2 mb-3">
+          <span class="w-6 h-6 rounded-lg bg-purplesoft flex items-center justify-center"><i
+              class="fa-solid fa-layer-group text-purple text-xs"></i></span>
+          Type d'hébergement
+        </h2>
+        <div id="type-group" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div>
+        <h2 class="font-display font-700 text-sm tracking-wide flex items-center gap-2 mb-3">
+          <span class="w-6 h-6 rounded-lg bg-purplesoft flex items-center justify-center"><i
+              class="fa-solid fa-euro-sign text-purple text-xs"></i></span>
+          Budget mensuel
+        </h2>
+        <div id="budget-group" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div>
+        <h2 class="font-display font-700 text-sm tracking-wide flex items-center gap-2 mb-3">
+          <span class="w-6 h-6 rounded-lg bg-purplesoft flex items-center justify-center"><i
+              class="fa-solid fa-earth-europe text-purple text-xs"></i></span>
+          Localisation des données
+        </h2>
+        <div id="geo-group" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div>
+        <h2 class="font-display font-700 text-sm tracking-wide flex items-center gap-2 mb-3">
+          <span class="w-6 h-6 rounded-lg bg-purplesoft flex items-center justify-center"><i
+              class="fa-solid fa-database text-purple text-xs"></i></span>
+          Base de données requise
+        </h2>
+        <div id="db-group" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <button id="reset-btn"
+        class="w-full text-xs font-display font-600 text-inksoft hover:text-purple border border-line hover:border-purple rounded-full py-2.5 transition-colors">
+        <i class="fa-solid fa-arrow-rotate-left mr-1"></i> Réinitialiser les filtres
+      </button>
+    </aside>
+
+    <!-- RESULTS -->
+    <section>
+      <div class="flex items-center justify-between mb-2">
+        <p id="result-count" class="font-display font-600 text-sm text-inksoft">résultats triés par compatibilité</p>
+        <div class="flex items-center gap-2 text-[11px] font-mono text-inksoft">
+          <span class="w-2 h-2 rounded-full bg-purple inline-block"></span> match fort
+          <span class="w-2 h-2 rounded-full bg-lime inline-block ml-3"></span> match partiel
+        </div>
+      </div>
+      <p class="text-[11px] font-mono text-inksoft/70 mb-4 flex items-center gap-1.5">
+        <i class="fa-solid fa-code-compare text-purple"></i> Coche « Comparer » sur deux fiches pour les mettre côte à
+        côte
+      </p>
+      <div id="results" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- CRÉATEUR -->
+  <section id="createur" class="bg-purplesoft border-y border-line">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 py-16">
+      <div
+        class="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-8 items-start bg-white border border-line rounded-4xl p-8 md:p-10 shadow-[0_20px_50px_-25px_rgba(103,61,230,0.35)]">
+
+        <div class="flex flex-col items-center md:items-start gap-4">
+          <div class="w-full h-80 rounded-3xl overflow-hidden shadow-xl">
+            <img src="wafiq.jpg" alt="Photo du créateur"
+              class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
+          </div>
+          <div class="flex gap-2">
+            <a href="https://github.com/aguehwafiqichola-ship-it"
+              class="w-9 h-9 rounded-full bg-purplesoft hover:bg-purple hover:text-white text-purple flex items-center justify-center transition-colors"
+              aria-label="GitHub">
+              <i class="fa-brands fa-github"></i>
+            </a>
+            <a href="https://www.linkedin.com/in/wafiq-agueh-9705b2380/"
+              class="w-9 h-9 rounded-full bg-purplesoft hover:bg-purple hover:text-white text-purple flex items-center justify-center transition-colors"
+              aria-label="LinkedIn">
+              <i class="fa-brands fa-linkedin-in"></i>
+            </a>
+            <a href=""
+              class="w-9 h-9 rounded-full bg-purplesoft hover:bg-purple hover:text-white text-purple flex items-center justify-center transition-colors"
+              aria-label="Portfolio">
+              <i class="fa-solid fa-globe"></i>
+            </a>
+            <a href="https://www.x.com/Aguehwafiq1"
+              class="w-9 h-9 rounded-full bg-purplesoft hover:bg-purple hover:text-white text-purple flex items-center justify-center transition-colors"
+              aria-label="X / Twitter">
+              <i class="fa-brands fa-x-twitter"></i>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <span
+            class="inline-flex items-center gap-2 bg-purplesoft text-purple text-xs font-display font-600 px-4 py-1.5 rounded-full mb-4">
+            <i class="fa-solid fa-code-branch"></i> Créateur du projet
+          </span>
+          <h2 class="font-display text-2xl md:text-3xl font-800 tracking-tight mb-1">Wafiq AGUEH</h2>
+          <p class="font-display font-600 text-purple text-sm mb-4">Développeur web · Créateur de RackMatch</p>
+          <p class="text-inksoft text-[15px] leading-relaxed max-w-2xl">
+            Passionné par le web et l'hébergement, j'ai créé RackMatch pour aider les développeurs
+            à choisir rapidement l'hébergeur le plus adapté à leur stack, leur budget et leurs contraintes,
+            sans passer des heures à comparer des offres. Envie d'échanger sur un projet ou une idée ?
+            Retrouve-moi via les liens ci-contre.
+          </p>
+          <div class="flex flex-wrap gap-2 mt-5">
+            <span class="text-xs font-mono px-3 py-1.5 rounded-full bg-purplesoft text-purple">HTML / CSS / JS</span>
+            <span class="text-xs font-mono px-3 py-1.5 rounded-full bg-purplesoft text-purple">Tailwind CSS</span>
+            <span class="text-xs font-mono px-3 py-1.5 rounded-full bg-purplesoft text-purple">Développement web</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-6">
+    <p class="text-center text-[11px] font-mono text-inksoft">RackMatch — outil indicatif, vérifie toujours l'offre en
+      cours chez l'hébergeur avant de t'engager.</p>
+  </footer>
+
+  <!-- COMPARE BANNER -->
+  <div id="compare-banner"
+    class="fixed bottom-0 left-0 right-0 z-40 translate-y-full opacity-0 pointer-events-none transition-all duration-300 ease-out">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 pb-4">
+      <div
+        class="bg-ink text-white rounded-3xl shadow-[0_20px_45px_-15px_rgba(16,18,28,0.55)] px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+        <div class="flex items-center gap-2 flex-wrap flex-1 min-w-0">
+          <i class="fa-solid fa-code-compare text-lime shrink-0"></i>
+          <span class="text-xs font-display font-700 text-white/50 mr-1 hidden sm:inline shrink-0">Comparer</span>
+          <div id="compare-slots" class="flex items-center gap-2 flex-wrap"></div>
+        </div>
+        <div class="flex items-center gap-3 shrink-0 self-end sm:self-auto">
+          <button id="compare-clear-btn" type="button"
+            class="text-xs font-display font-600 text-white/50 hover:text-white transition-colors">
+            Vider
+          </button>
+          <button id="compare-open-btn" type="button" disabled
+            class="inline-flex items-center gap-2 text-xs font-display font-700 bg-lime text-purpledark rounded-full px-5 py-2.5 opacity-40 cursor-not-allowed transition-opacity">
+            Comparer <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARE MODAL -->
+  <div id="compare-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="compare-backdrop" class="absolute inset-0 bg-ink/60 backdrop-blur-sm"></div>
+    <div
+      class="modal-panel fade-in relative bg-white rounded-3xl w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between px-5 md:px-6 py-4 border-b border-line shrink-0">
+        <h3 class="font-display font-800 text-lg flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-purplesoft flex items-center justify-center"><i
+              class="fa-solid fa-code-compare text-purple text-sm"></i></span>
+          Comparatif
+        </h3>
+        <button id="compare-close-btn" type="button"
+          class="w-9 h-9 rounded-full hover:bg-purplesoft flex items-center justify-center transition-colors"
+          aria-label="Fermer le comparatif">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="compare-table-wrap" class="overflow-auto p-4 md:p-6"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ---------------- DATA ---------------- */
+
+    const CRITERIA = {
+      tech: [
+        { id: 'php', label: 'PHP', icon: 'fa-brands fa-php' },
+        { id: 'node', label: 'Node.js', icon: 'fa-brands fa-node-js' },
+        { id: 'python', label: 'Python', icon: 'fa-brands fa-python' },
+        { id: 'wordpress', label: 'WordPress', icon: 'fa-brands fa-wordpress' },
+        { id: 'static', label: 'Statique HTML/JS', icon: 'fa-brands fa-html5' },
+        { id: 'java', label: 'Java', icon: 'fa-brands fa-java' },
+        { id: 'dotnet', label: '.NET', icon: 'fa-solid fa-hashtag' },
+        { id: 'docker', label: 'Docker', icon: 'fa-brands fa-docker' },
+      ],
+      type: [
+        { id: 'mutualise', label: 'Mutualisé', icon: 'fa-solid fa-users' },
+        { id: 'vps', label: 'VPS', icon: 'fa-solid fa-server' },
+        { id: 'cloud', label: 'Cloud / Serverless', icon: 'fa-solid fa-cloud' },
+        { id: 'specialise-wp', label: 'Spécialisé WordPress', icon: 'fa-brands fa-wordpress' },
+      ],
+      budget: [
+        { id: 'gratuit', label: 'Gratuit', icon: 'fa-solid fa-gift' },
+        { id: 'petit', label: '< 5 €/mois', icon: 'fa-solid fa-coins' },
+        { id: 'moyen', label: '5–20 €/mois', icon: 'fa-solid fa-money-bill' },
+        { id: 'grand', label: '> 20 €/mois', icon: 'fa-solid fa-sack-dollar' },
+      ],
+      geo: [
+        { id: 'france', label: 'France', icon: 'fa-solid fa-flag' },
+        { id: 'europe', label: 'Europe (RGPD)', icon: 'fa-solid fa-earth-europe' },
+        { id: 'peu-importe', label: 'Peu importe', icon: 'fa-solid fa-globe' },
+      ],
+      db: [
+        { id: 'db-oui', label: 'Oui', icon: 'fa-solid fa-check' },
+        { id: 'db-non', label: 'Non', icon: 'fa-solid fa-xmark' },
+      ],
+    };
+
+    const HOSTS = [
+      {
+        id: 'o2switch', name: 'o2switch', link: 'https://www.o2switch.fr',
+        tags: ['php', 'wordpress', 'static', 'mutualise', 'petit', 'moyen', 'france', 'europe', 'db-oui'],
+        price: 'Environ 7 €/mois (offre unique)', storage: 'Illimité (NVMe)', bandwidth: 'Illimitée',
+        support: 'Téléphone + ticket, basé en France', location: 'France (Clermont-Ferrand)',
+        pros: ['Hébergement illimité (espace, bases, domaines) à prix fixe', 'Support technique basé en France, réactif', 'Excellent rapport qualité/prix pour du mutualisé'],
+        cons: ['Une seule offre : peu adapté aux gros projets Node.js/Java', 'Pas de vraie offre cloud/serverless'],
+      },
+      {
+        id: 'ovhcloud', name: 'OVHcloud', link: 'https://www.ovhcloud.com/fr/',
+        tags: ['php', 'node', 'python', 'java', 'dotnet', 'docker', 'wordpress', 'static', 'mutualise', 'vps', 'cloud', 'petit', 'moyen', 'grand', 'france', 'europe', 'db-oui', 'db-non'],
+        price: 'Mutualisé dès 2 €, VPS dès 8 €/mois', storage: '100 à 500 Go selon l’offre', bandwidth: 'Illimitée (mutualisé)',
+        support: 'Ticket 24/7, téléphone en option', location: 'France + 30 datacenters dans le monde',
+        pros: ['Gamme très large : mutualisé, VPS, cloud, bare metal', 'Datacenters en France, bon pour la conformité RGPD', 'Prix compétitifs sur les VPS'],
+        cons: ['Interface et documentation parfois complexes pour débutant', 'Support standard plus lent sur les offres d’entrée de gamme'],
+      },
+      {
+        id: 'planethoster', name: 'PlanetHoster', link: 'https://www.planethoster.com/fr',
+        tags: ['php', 'wordpress', 'static', 'mutualise', 'vps', 'moyen', 'grand', 'france', 'europe', 'db-oui'],
+        price: 'Environ 6 à 8 €/mois (offre The World)', storage: 'Mutualisé, jusqu’à illimité selon l’offre', bandwidth: 'Illimitée',
+        support: 'Support francophone 24/7', location: 'France, Suisse, Canada',
+        pros: ['Offre "N0c" avec ressources mutualisées mais isolées', 'Bon support et interface claire (cPanel/N0c)'],
+        cons: ['Moins flexible pour Node.js ou Python en natif', 'Budget un cran au-dessus des offres d’entrée de gamme'],
+      },
+      {
+        id: 'hostinger', name: 'Hostinger', link: 'https://www.hostinger.fr',
+        tags: ['php', 'wordpress', 'static', 'mutualise', 'vps', 'petit', 'moyen', 'europe', 'peu-importe', 'db-oui'],
+        price: 'Dès environ 2 €/mois la 1ère année', storage: '50 à 200 Go selon le plan', bandwidth: 'Jusqu’à 1 To/mois',
+        support: 'Chat 24/7 en français', location: 'Datacenter en France + réseau mondial',
+        pros: ['Tarifs d’appel très bas, bon pour démarrer', 'Panneau maison simple, builder WordPress intégré'],
+        cons: ['Pas d’offre gratuite (voir 000webhost, sa filiale, pour ça)', 'Renouvellement plus cher que le prix d’appel', 'Support limité sur les toutes petites offres'],
+      },
+      {
+        id: 'infomaniak', name: 'Infomaniak', link: 'https://www.infomaniak.com/fr',
+        tags: ['php', 'node', 'python', 'wordpress', 'static', 'vps', 'cloud', 'moyen', 'grand', 'europe', 'db-oui'],
+        price: 'Dès 5,75 €/mois', storage: '250 Go (jusqu’à 500 Go)', bandwidth: 'Illimitée',
+        support: 'Support en français, éco-responsable', location: 'Suisse (Genève)',
+        pros: ['Hébergeur suisse engagé sur l’écologie et la vie privée', 'Bonnes performances et infra 100% énergie renouvelable'],
+        cons: ['Un peu plus cher que la moyenne du marché', 'Moins connu donc moins de tutoriels communautaires'],
+      },
+      {
+        id: 'scaleway', name: 'Scaleway', link: 'https://www.scaleway.com/fr/',
+        tags: ['node', 'python', 'java', 'dotnet', 'docker', 'vps', 'cloud', 'moyen', 'grand', 'france', 'europe', 'db-oui', 'db-non'],
+        price: 'Instances dès environ 2 €/mois', storage: 'Selon l’instance (bloc/objet en plus)', bandwidth: 'Généreuse, puis facturée au-delà d’un palier',
+        support: 'Ticket + documentation technique', location: 'France (Paris) + Pays-Bas, Pologne',
+        pros: ['Cloud provider français, instances et Kubernetes managés', 'Facturation à la seconde, bon pour scaler'],
+        cons: ['Demande des compétences DevOps pour bien configurer', 'Pas pensé pour de l’hébergement mutualisé classique'],
+      },
+      {
+        id: 'digitalocean', name: 'DigitalOcean', link: 'https://www.digitalocean.com',
+        tags: ['node', 'python', 'java', 'dotnet', 'docker', 'vps', 'cloud', 'moyen', 'grand', 'europe', 'peu-importe', 'db-oui', 'db-non'],
+        price: 'Droplets dès 4 $/mois', storage: '10 Go SSD (évolutif selon l’offre)', bandwidth: '500 Go/mois inclus',
+        support: 'Ticket + immense base de tutoriels', location: 'Europe (Amsterdam, Francfort…) + monde',
+        pros: ['Droplets simples à configurer, très bonne documentation', 'Communauté énorme, tutoriels pour presque tout'],
+        cons: ['Pas de datacenter garanti en France', 'Nécessite de gérer soi-même serveur et sécurité'],
+      },
+      {
+        id: 'vercel', name: 'Vercel', link: 'https://vercel.com',
+        tags: ['node', 'static', 'cloud', 'gratuit', 'petit', 'moyen', 'peu-importe', 'db-non'],
+        price: 'Gratuit, puis Pro environ 20 $/mois', storage: 'Pas de disque persistant (déploiements Git)', bandwidth: '100 Go/mois inclus (offre gratuite)',
+        support: 'Communauté (gratuit), ticket en Pro', location: 'CDN mondial, edge multi-régions',
+        pros: ['Déploiement quasi instantané depuis Git (Next.js, front)', 'CDN mondial et scalabilité automatique incluse'],
+        cons: ['Coûts qui grimpent vite sur des sites à fort trafic', 'Peu adapté aux backends longs ou aux gros traitements'],
+      },
+      {
+        id: 'netlify', name: 'Netlify', link: 'https://www.netlify.com',
+        tags: ['static', 'node', 'cloud', 'gratuit', 'petit', 'moyen', 'peu-importe', 'db-non'],
+        price: 'Gratuit, puis Pro environ 19 $/mois', storage: 'Pas de disque persistant (déploiements Git)', bandwidth: '100 Go/mois inclus (offre gratuite)',
+        support: 'Communauté (gratuit), ticket en payant', location: 'CDN mondial, edge multi-régions',
+        pros: ['Idéal pour sites statiques et JAMstack', 'Formulaires, fonctions serverless et preview de branches inclus'],
+        cons: ['Pas fait pour des applications backend classiques', 'Fonctions serverless avec limites de temps d’exécution'],
+      },
+      {
+        id: 'render', name: 'Render', link: 'https://render.com',
+        tags: ['node', 'python', 'docker', 'cloud', 'gratuit', 'petit', 'moyen', 'peu-importe', 'db-oui'],
+        price: 'Gratuit, puis dès environ 7 $/mois', storage: '1 Go inclus (offre gratuite), extensible', bandwidth: '100 Go/mois inclus (offre gratuite)',
+        support: 'Communauté (gratuit), ticket en payant', location: 'USA, Europe (Francfort), Asie',
+        pros: ['Déploiement simple type Heroku avec base de données incluse', 'Offre gratuite correcte pour tester un projet'],
+        cons: ['Services gratuits qui se mettent en veille après inactivité', 'Moins de datacenters que les gros cloud providers'],
+      },
+      {
+        id: 'railway', name: 'Railway', link: 'https://railway.app',
+        tags: ['node', 'python', 'docker', 'cloud', 'gratuit', 'petit', 'moyen', 'peu-importe', 'db-oui'],
+        price: 'Essai à 5 $ (30 j), puis dès 5 $/mois', storage: '0,5 Go sur le plan Free, + en payant', bandwidth: 'Facturée à l’usage au-delà du crédit',
+        support: 'Discord communauté + ticket en payant', location: 'USA, Europe, Asie (multi-régions)',
+        pros: ['Expérience développeur très fluide, déploiement en quelques clics', 'Bon pour prototyper rapidement avec base de données'],
+        cons: ['Crédit gratuit limité, facturation rapide en production', 'Moins mature pour des architectures à grande échelle'],
+      },
+      {
+        id: 'flyio', name: 'Fly.io', link: 'https://fly.io',
+        tags: ['node', 'python', 'docker', 'vps', 'cloud', 'petit', 'moyen', 'peu-importe', 'db-oui'],
+        price: 'Essai limité, puis dès environ 2 $/mois', storage: 'Volumes facturés au Go (dès 1 Go)', bandwidth: 'Facturée au Go au-delà d’un palier',
+        support: 'Communauté, support payant en option', location: '30+ régions dans le monde (edge)',
+        pros: ['Déploiement d’apps conteneurisées proches des utilisateurs', 'Bon pour des architectures distribuées légères'],
+        cons: ['Courbe d’apprentissage plus technique (CLI, fly.toml)', 'Documentation parfois orientée utilisateurs avancés', 'Ancien palier gratuit supprimé, carte bancaire requise après l’essai'],
+      },
+      {
+        id: 'pythonanywhere', name: 'PythonAnywhere', link: 'https://www.pythonanywhere.com',
+        tags: ['python', 'mutualise', 'gratuit', 'petit', 'peu-importe', 'db-oui'],
+        price: 'Gratuit, puis dès 5 $/mois (Hacker)', storage: '512 Mo (gratuit), plus en payant', bandwidth: 'Limitée sur l’offre gratuite',
+        support: 'Forum + email selon le plan', location: 'Royaume-Uni (Londres)',
+        pros: ['Pensé spécifiquement pour Python/Django/Flask', 'Console et éditeur en ligne, aucune config serveur requise'],
+        cons: ['Peu adapté aux autres langages ou à du gros trafic', 'Offre gratuite très limitée en ressources'],
+      },
+      {
+        id: 'aws', name: 'AWS (Amazon Web Services)', link: 'https://aws.amazon.com/fr/',
+        tags: ['php', 'node', 'python', 'java', 'dotnet', 'docker', 'vps', 'cloud', 'grand', 'europe', 'peu-importe', 'db-oui', 'db-non'],
+        price: 'Paiement à l’usage + palier gratuit 12 mois', storage: 'Selon service (S3, EBS…), à la demande', bandwidth: 'Facturée au Go sortant',
+        support: 'Doc immense, support payant par palier', location: '30+ régions dans le monde, dont Europe',
+        pros: ['Catalogue de services quasi illimité, scalabilité maximale', 'Standard de l’industrie, très recherché en entreprise'],
+        cons: ['Tarification complexe, risque de factures surprises', 'Complexe à prendre en main pour un premier projet'],
+      },
+      {
+        id: 'gcp', name: 'Google Cloud Platform', link: 'https://cloud.google.com',
+        tags: ['node', 'python', 'java', 'dotnet', 'docker', 'cloud', 'grand', 'europe', 'peu-importe', 'db-oui', 'db-non'],
+        price: 'Paiement à l’usage + crédits offerts', storage: 'Selon service, à la demande', bandwidth: 'Facturée au Go sortant',
+        support: 'Documentation + support payant par palier', location: 'Régions mondiales, dont Europe',
+        pros: ['Excellent pour le machine learning et le big data', 'Bon niveau de crédit gratuit à l’inscription'],
+        cons: ['Interface dense, nombreuses options à configurer', 'Facturation qui peut vite devenir difficile à prévoir'],
+      },
+      {
+        id: 'azure', name: 'Microsoft Azure', link: 'https://azure.microsoft.com/fr-fr/',
+        tags: ['dotnet', 'java', 'node', 'docker', 'cloud', 'grand', 'europe', 'peu-importe', 'db-oui', 'db-non'],
+        price: 'Paiement à l’usage + crédits offerts', storage: 'Selon service, à la demande', bandwidth: 'Facturée au Go sortant',
+        support: 'Documentation + support payant par palier', location: 'Régions mondiales, dont Europe',
+        pros: ['Intégration naturelle avec l’écosystème .NET/Microsoft', 'Bon choix pour des environnements d’entreprise existants'],
+        cons: ['Tarifs élevés hors crédits promotionnels', 'Portail parfois lent et labyrinthique'],
+      },
+      {
+        id: 'github-pages', name: 'GitHub Pages', link: 'https://pages.github.com',
+        tags: ['static', 'gratuit', 'peu-importe', 'db-non'],
+        price: '100% gratuit', storage: '1 Go par dépôt', bandwidth: 'Environ 100 Go/mois (limite souple)',
+        support: 'Communauté / documentation GitHub', location: 'CDN Fastly (USA, façade mondiale)',
+        pros: ['100% gratuit pour sites statiques liés à un repo GitHub', 'Mise en ligne automatique à chaque push'],
+        cons: ['Uniquement du contenu statique, pas de backend', 'Pas de nom de domaine pro inclus par défaut'],
+      },
+      {
+        id: 'cloudflare-pages', name: 'Cloudflare Pages', link: 'https://pages.cloudflare.com',
+        tags: ['static', 'node', 'cloud', 'gratuit', 'peu-importe', 'db-non'],
+        price: 'Gratuit, Workers payants dès 5 $/mois', storage: '500 builds/mois (offre gratuite)', bandwidth: 'Illimitée (offre gratuite)',
+        support: 'Communauté (gratuit), ticket en payant', location: 'CDN mondial (300+ villes)',
+        pros: ['CDN mondial ultra rapide inclus gratuitement', 'Fonctions serverless (Workers) pour un peu de dynamique'],
+        cons: ['Fonctions Workers avec un modèle d’exécution particulier', 'Moins adapté à des applications backend classiques lourdes'],
+      },
+      {
+        id: 'infinityfree', name: 'InfinityFree', link: 'https://www.infinityfree.net', free: true,
+        tags: ['php', 'wordpress', 'static', 'mutualise', 'gratuit', 'peu-importe', 'db-oui'],
+        price: '100% gratuit à vie', storage: '5 Go (annoncé "illimité")', bandwidth: 'Annoncée "illimitée"',
+        support: 'Forum communautaire uniquement', location: 'Europe / USA selon disponibilité',
+        pros: ['100% gratuit à vie, sans limite de temps ni carte bancaire', 'Bande passante et espace disque annoncés "illimités"'],
+        cons: ['Support communautaire uniquement, pas d’assistance directe', 'Performances et disponibilité en retrait face à un hébergement payant'],
+      },
+      {
+        id: '000webhost', name: '000webhost', link: 'https://www.000webhost.com', free: true,
+        tags: ['php', 'wordpress', 'static', 'mutualise', 'gratuit', 'europe', 'peu-importe', 'db-oui'],
+        price: '100% gratuit', storage: '300 Mo', bandwidth: '3 Go/mois',
+        support: 'Communautaire, adossé à Hostinger', location: 'Europe (infrastructure Hostinger)',
+        pros: ['Gratuit avec panneau de gestion simple, adossé à Hostinger', 'Bon pour tester rapidement un site PHP/WordPress'],
+        cons: ['Ressources (CPU, stockage) très limitées sur l’offre gratuite', 'Publicités possibles et compte inactif suspendu après un moment'],
+      },
+      {
+        id: 'glitch', name: 'Glitch', link: 'https://glitch.com', free: true,
+        tags: ['node', 'static', 'cloud', 'gratuit', 'peu-importe', 'db-non'],
+        price: 'Gratuit', storage: '200 Mo par projet', bandwidth: 'Correcte pour du prototypage',
+        support: 'Communauté / forum', location: 'USA',
+        pros: ['Éditeur en ligne convivial, idéal pour prototyper en Node.js', 'Communauté active et projets remixables gratuitement'],
+        cons: ['Projet gratuit mis en veille après une période d’inactivité', 'Pas pensé pour héberger un site en production sérieuse'],
+      },
+      {
+        id: 'firebase', name: 'Firebase Hosting', link: 'https://firebase.google.com/products/hosting', free: true,
+        tags: ['static', 'node', 'cloud', 'gratuit', 'peu-importe', 'db-oui', 'db-non'],
+        price: 'Gratuit (Spark), puis à l’usage (Blaze)', storage: '10 Go (offre gratuite)', bandwidth: '360 Mo/jour (offre gratuite)',
+        support: 'Documentation Google + communauté', location: 'CDN mondial Google',
+        pros: ['Généreux quota gratuit avec CDN mondial signé Google', 'S’intègre facilement à une base de données Firestore'],
+        cons: ['Fonctions dynamiques (Cloud Functions) facturées au-delà du quota', 'Ecosystème propriétaire Google, migration parfois contraignante'],
+      },
+      {
+        id: 'supabase', name: 'Supabase', link: 'https://supabase.com', free: true,
+        tags: ['node', 'cloud', 'gratuit', 'peu-importe', 'db-oui'],
+        price: 'Gratuit, puis Pro dès 25 $/mois', storage: '500 Mo base + 1 Go fichiers (gratuit)', bandwidth: '5 Go/mois (offre gratuite)',
+        support: 'Discord communauté, ticket en Pro', location: 'Région au choix à la création (dont Europe)',
+        pros: ['Base PostgreSQL managée gratuite avec authentification incluse', 'Bonne alternative open source à Firebase pour un backend complet'],
+        cons: ['Projet gratuit mis en pause après une semaine d’inactivité', 'Ne remplace pas un hébergement de site, plutôt un backend'],
+      },
+      {
+        id: 'neocities', name: 'Neocities', link: 'https://neocities.org', free: true,
+        tags: ['static', 'gratuit', 'peu-importe', 'db-non'],
+        price: 'Gratuit (soutien optionnel, environ 5 $)', storage: '1 Go', bandwidth: 'Correcte pour un site statique',
+        support: 'Communauté / forum', location: 'USA',
+        pros: ['Hébergement statique gratuit dans l’esprit des débuts du web', 'Aucune limite de temps, communauté créative et sympathique'],
+        cons: ['Uniquement du HTML/CSS/JS statique, aucun backend', 'Pas pensé pour un site professionnel ou e-commerce'],
+      },
+    ];
+
+    /* ---------------- STATE & RENDER ---------------- */
+
+    const state = { tech: new Set(), type: new Set(), budget: new Set(), geo: new Set(), db: new Set(), freeOnly: false };
+    const compareState = new Set();
+
+    document.getElementById('free-only').addEventListener('change', (e) => {
+      state.freeOnly = e.target.checked;
+      render();
+    });
+
+    function buildChipGroup(containerId, groupKey, items) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = items.map(item => `
+    <label class="chip cursor-pointer">
+      <input type="checkbox" class="hidden" data-group="${groupKey}" value="${item.id}">
+      <span class="flex items-center gap-1.5 text-xs font-display font-600 px-3 py-1.5 rounded-full border border-line bg-white text-ink hover:border-purple transition-colors">
+        <i class="${item.icon} text-[11px]"></i>${item.label}
+      </span>
+    </label>
+  `).join('');
+      container.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const s = state[groupKey];
+          inp.checked ? s.add(inp.value) : s.delete(inp.value);
+          render();
+        });
+      });
+    }
+
+    buildChipGroup('tech-group', 'tech', CRITERIA.tech);
+    buildChipGroup('type-group', 'type', CRITERIA.type);
+    buildChipGroup('budget-group', 'budget', CRITERIA.budget);
+    buildChipGroup('geo-group', 'geo', CRITERIA.geo);
+    buildChipGroup('db-group', 'db', CRITERIA.db);
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      ['tech', 'type', 'budget', 'geo', 'db'].forEach(k => state[k].clear());
+      state.freeOnly = false;
+      compareState.clear();
+      document.querySelectorAll('input[type=checkbox]').forEach(i => { i.checked = false; i.disabled = false; });
+      updateCompareBanner();
+      render();
+    });
+
+    function score(host) {
+      const selected = [...state.tech, ...state.type, ...state.budget, ...state.geo, ...state.db];
+      if (selected.length === 0) return { matched: 0, total: 0, pct: null };
+      const matched = selected.filter(c => host.tags.includes(c)).length;
+      return { matched, total: selected.length, pct: Math.round((matched / selected.length) * 100) };
+    }
+
+    function tagsToLabels(host, group) {
+      const labels = CRITERIA[group].filter(item => host.tags.includes(item.id)).map(item => item.label);
+      return labels.length ? labels.join(', ') : '—';
+    }
+
+    function render() {
+      const resultsEl = document.getElementById('results');
+      const countEl = document.getElementById('result-count');
+      const totalSelected = Object.values(state).reduce((a, s) => a + (s instanceof Set ? s.size : 0), 0);
+
+      let pool = HOSTS;
+      if (state.freeOnly) pool = pool.filter(h => h.tags.includes('gratuit'));
+
+      let list = pool.map(h => ({ host: h, s: score(h) }));
+
+      if (totalSelected === 0) {
+        list.sort((a, b) => a.host.name.localeCompare(b.host.name));
+        countEl.textContent = state.freeOnly
+          ? `${list.length} hébergeur${list.length > 1 ? 's' : ''} 100% gratuit${list.length > 1 ? 's' : ''} — coche des critères pour affiner`
+          : `${list.length} hébergeurs — coche des critères pour affiner le classement`;
+      } else {
+        list = list.filter(x => x.s.matched > 0);
+        list.sort((a, b) => b.s.pct - a.s.pct || b.s.matched - a.s.matched);
+        countEl.textContent = state.freeOnly
+          ? `${list.length} hébergeur${list.length > 1 ? 's' : ''} gratuit${list.length > 1 ? 's' : ''} compatible${list.length > 1 ? 's' : ''} — trié par compatibilité`
+          : `${list.length} hébergeur${list.length > 1 ? 's' : ''} compatible${list.length > 1 ? 's' : ''} — trié par compatibilité`;
+      }
+
+      if (list.length === 0) {
+        resultsEl.innerHTML = `<div class="col-span-2 text-center py-16 border border-dashed border-line rounded-3xl bg-white">
+      <i class="fa-solid fa-satellite-dish text-2xl text-purple mb-3"></i>
+      <p class="font-display text-sm text-inksoft">Aucun hébergeur ne correspond à cette combinaison de critères.<br>Essaie d'en décocher quelques-uns.</p>
+    </div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = list.map(({ host, s }) => {
+        const pct = s.pct;
+        const dotColor = pct === null ? 'bg-inksoft' : pct >= 60 ? 'bg-purple' : pct > 0 ? 'bg-lime' : 'bg-inksoft';
+        const barColor = pct === null ? '#5B5E72' : pct >= 60 ? '#673DE6' : '#C3F53C';
+
+        const isFree = host.tags.includes('gratuit');
+        const isChecked = compareState.has(host.id);
+        const isCapped = !isChecked && compareState.size >= 2;
+
+        return `
+    <article class="fade-in bg-white border border-line rounded-3xl p-5 flex flex-col hover:shadow-[0_15px_35px_-20px_rgba(103,61,230,0.4)] hover:border-purple/40 transition-all">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full ${dotColor} inline-block"></span>
+          <h3 class="font-display font-700 text-base">${host.name}</h3>
+        </div>
+        ${pct !== null ? `<span class="font-mono text-[11px] text-inksoft whitespace-nowrap">${pct}% match</span>` : ''}
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap mb-3">
+        ${isFree ? `<span class="inline-flex items-center gap-1.5 w-fit bg-lime/30 text-purpledark text-[11px] font-display font-700 px-3 py-1 rounded-full">
+          <i class="fa-solid fa-gift text-[10px]"></i> 100% gratuit
+        </span>` : ''}
+        <label class="chip ${isCapped ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}">
+          <input type="checkbox" class="hidden compare-checkbox" data-compare-id="${host.id}" ${isChecked ? 'checked' : ''} ${isCapped ? 'disabled' : ''}>
+          <span class="flex items-center gap-1.5 text-[11px] font-display font-600 px-3 py-1 rounded-full border border-line bg-white text-inksoft transition-colors">
+            <i class="fa-solid fa-code-compare text-[10px]"></i> Comparer
+          </span>
+        </label>
+      </div>
+
+      ${pct !== null ? `
+      <div class="h-1.5 rounded-full bar-track mb-4 overflow-hidden">
+        <div class="h-full rounded-full" style="width:${pct}%; background:${barColor};"></div>
+      </div>` : '<div class="mb-4"></div>'}
+
+      <div class="grid grid-cols-2 gap-x-3 gap-y-2.5 mb-4 p-3 rounded-2xl bg-purplesoft/60">
+        <div>
+          <p class="text-[9px] font-display font-700 uppercase tracking-wide text-inksoft/70 flex items-center gap-1"><i class="fa-solid fa-tag text-[8px]"></i>Prix</p>
+          <p class="font-mono text-[11.5px] text-ink mt-0.5 leading-snug">${host.price}</p>
+        </div>
+        <div>
+          <p class="text-[9px] font-display font-700 uppercase tracking-wide text-inksoft/70 flex items-center gap-1"><i class="fa-solid fa-hard-drive text-[8px]"></i>Stockage</p>
+          <p class="font-mono text-[11.5px] text-ink mt-0.5 leading-snug">${host.storage}</p>
+        </div>
+        <div>
+          <p class="text-[9px] font-display font-700 uppercase tracking-wide text-inksoft/70 flex items-center gap-1"><i class="fa-solid fa-gauge-high text-[8px]"></i>Bande passante</p>
+          <p class="font-mono text-[11.5px] text-ink mt-0.5 leading-snug">${host.bandwidth}</p>
+        </div>
+        <div>
+          <p class="text-[9px] font-display font-700 uppercase tracking-wide text-inksoft/70 flex items-center gap-1"><i class="fa-solid fa-location-dot text-[8px]"></i>Serveurs</p>
+          <p class="font-mono text-[11.5px] text-ink mt-0.5 leading-snug">${host.location}</p>
+        </div>
+        <div class="col-span-2">
+          <p class="text-[9px] font-display font-700 uppercase tracking-wide text-inksoft/70 flex items-center gap-1"><i class="fa-solid fa-headset text-[8px]"></i>Support</p>
+          <p class="font-mono text-[11.5px] text-ink mt-0.5 leading-snug">${host.support}</p>
+        </div>
+      </div>
+
+      <div class="space-y-2 mb-3">
+        ${host.pros.map(p => `<p class="text-[13px] leading-snug flex gap-2"><i class="fa-solid fa-check text-purple text-[11px] mt-1"></i><span class="text-ink/90">${p}</span></p>`).join('')}
+      </div>
+      <div class="space-y-2 mb-5">
+        ${host.cons.map(c => `<p class="text-[13px] leading-snug flex gap-2"><i class="fa-solid fa-triangle-exclamation text-inksoft text-[11px] mt-1"></i><span class="text-inksoft">${c}</span></p>`).join('')}
+      </div>
+
+      <a href="${host.link}" target="_blank" rel="noopener noreferrer"
+         class="mt-auto inline-flex items-center justify-center gap-2 text-xs font-display font-700 bg-ink hover:bg-purple text-white rounded-full py-2.5 transition-colors">
+        Voir l'offre <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+      </a>
+    </article>`;
+      }).join('');
+
+      resultsEl.querySelectorAll('.compare-checkbox').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const id = e.target.dataset.compareId;
+          if (e.target.checked) {
+            if (compareState.size >= 2) { e.target.checked = false; return; }
+            compareState.add(id);
+          } else {
+            compareState.delete(id);
+          }
+          refreshCompareCheckboxStates();
+          updateCompareBanner();
+        });
+      });
+    }
+
+    /* ---------------- COMPARE MODE ---------------- */
+
+    function refreshCompareCheckboxStates() {
+      const capped = compareState.size >= 2;
+      document.querySelectorAll('.compare-checkbox').forEach(cb => {
+        const label = cb.closest('label');
+        cb.disabled = !cb.checked && capped;
+        label.classList.toggle('opacity-40', !cb.checked && capped);
+        label.classList.toggle('cursor-not-allowed', !cb.checked && capped);
+        label.classList.toggle('cursor-pointer', cb.checked || !capped);
+      });
+    }
+
+    function updateCompareBanner() {
+      const banner = document.getElementById('compare-banner');
+      const slotsEl = document.getElementById('compare-slots');
+      const openBtn = document.getElementById('compare-open-btn');
+      const selectedHosts = [...compareState].map(id => HOSTS.find(h => h.id === id)).filter(Boolean);
+
+      if (selectedHosts.length === 0) {
+        banner.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
+        banner.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+        document.body.classList.remove('pb-24');
+        return;
+      }
+      banner.classList.remove('translate-y-full', 'opacity-0', 'pointer-events-none');
+      banner.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+      document.body.classList.add('pb-24');
+
+      slotsEl.innerHTML = selectedHosts.map(h => `
+    <span class="inline-flex items-center gap-2 bg-white/10 text-white text-xs font-display font-700 pl-3 pr-1.5 py-1.5 rounded-full">
+      ${h.name}
+      <button type="button" data-remove-id="${h.id}" class="compare-remove-btn w-5 h-5 rounded-full hover:bg-white/20 flex items-center justify-center transition-colors" aria-label="Retirer ${h.name} de la comparaison">
+        <i class="fa-solid fa-xmark text-[10px]"></i>
+      </button>
+    </span>`).join('') + (selectedHosts.length < 2 ? `
+    <span class="inline-flex items-center gap-2 border border-dashed border-white/25 text-white/50 text-xs font-display font-600 px-3 py-1.5 rounded-full">
+      <i class="fa-solid fa-plus text-[9px]"></i> Choisis un 2ᵉ hébergeur
+    </span>` : '');
+
+      const ready = selectedHosts.length === 2;
+      openBtn.disabled = !ready;
+      openBtn.classList.toggle('opacity-40', !ready);
+      openBtn.classList.toggle('cursor-not-allowed', !ready);
+
+      slotsEl.querySelectorAll('.compare-remove-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.removeId;
+          compareState.delete(id);
+          const cb = document.querySelector(`.compare-checkbox[data-compare-id="${id}"]`);
+          if (cb) cb.checked = false;
+          refreshCompareCheckboxStates();
+          updateCompareBanner();
+        });
+      });
+    }
+
+    document.getElementById('compare-clear-btn').addEventListener('click', () => {
+      compareState.clear();
+      document.querySelectorAll('.compare-checkbox').forEach(cb => { cb.checked = false; });
+      refreshCompareCheckboxStates();
+      updateCompareBanner();
+    });
+
+    function buildCompareTable(h1, h2) {
+      const rows = [
+        { label: 'Prix indicatif', icon: 'fa-tag', get: h => h.price },
+        { label: 'Stockage', icon: 'fa-hard-drive', get: h => h.storage },
+        { label: 'Bande passante', icon: 'fa-gauge-high', get: h => h.bandwidth },
+        { label: 'Support', icon: 'fa-headset', get: h => h.support },
+        { label: 'Serveurs', icon: 'fa-location-dot', get: h => h.location },
+        { label: 'Type d’hébergement', icon: 'fa-layer-group', get: h => tagsToLabels(h, 'type') },
+        { label: 'Technologies', icon: 'fa-code', get: h => tagsToLabels(h, 'tech') },
+        {
+          label: 'Base de données', icon: 'fa-database', get: h => {
+            const oui = h.tags.includes('db-oui'), non = h.tags.includes('db-non');
+            return oui && non ? 'Selon besoin' : oui ? 'Oui' : 'Non';
+          }
+        },
+      ];
+
+      const hostHeader = h => `
+    <div>
+      <p class="font-display font-800 text-[15px]">${h.name}</p>
+      ${h.tags.includes('gratuit') ? `<span class="inline-flex items-center gap-1 mt-1 text-[10px] font-display font-700 bg-lime/30 text-purpledark px-2 py-0.5 rounded-full"><i class="fa-solid fa-gift text-[8px]"></i>Gratuit</span>` : ''}
+    </div>`;
+
+      const prosConsBlock = (h, key, icon, colorClass) => h[key].map(x => `
+    <p class="flex gap-1.5 mb-1.5 last:mb-0"><i class="fa-solid ${icon} ${colorClass} text-[10px] mt-1 shrink-0"></i><span>${x}</span></p>`).join('');
+
+      return `
+  <table class="w-full border-collapse text-sm">
+    <thead>
+      <tr>
+        <th class="sticky left-0 z-10 bg-white w-24 md:w-36"></th>
+        <th class="text-left align-bottom p-3 border-l border-b-2 border-line min-w-[150px]">${hostHeader(h1)}</th>
+        <th class="text-left align-bottom p-3 border-l border-b-2 border-line min-w-[150px]">${hostHeader(h2)}</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows.map(r => `
+      <tr class="border-b border-line">
+        <th scope="row" class="sticky left-0 z-10 bg-white text-left text-[11px] font-display font-700 text-inksoft py-3 pr-3 align-top whitespace-nowrap"><i class="fa-solid ${r.icon} text-purple mr-1.5"></i>${r.label}</th>
+        <td class="py-3 px-3 text-[12.5px] font-mono border-l border-line align-top">${r.get(h1)}</td>
+        <td class="py-3 px-3 text-[12.5px] font-mono border-l border-line align-top">${r.get(h2)}</td>
+      </tr>`).join('')}
+      <tr class="border-b border-line">
+        <th scope="row" class="sticky left-0 z-10 bg-white text-left text-[11px] font-display font-700 text-inksoft py-3 pr-3 align-top whitespace-nowrap"><i class="fa-solid fa-check text-purple mr-1.5"></i>Avantages</th>
+        <td class="py-3 px-3 text-[12.5px] border-l border-line align-top">${prosConsBlock(h1, 'pros', 'fa-check', 'text-purple')}</td>
+        <td class="py-3 px-3 text-[12.5px] border-l border-line align-top">${prosConsBlock(h2, 'pros', 'fa-check', 'text-purple')}</td>
+      </tr>
+      <tr>
+        <th scope="row" class="sticky left-0 z-10 bg-white text-left text-[11px] font-display font-700 text-inksoft py-3 pr-3 align-top whitespace-nowrap"><i class="fa-solid fa-triangle-exclamation text-inksoft mr-1.5"></i>Points faibles</th>
+        <td class="py-3 px-3 text-[12.5px] border-l border-line align-top">${prosConsBlock(h1, 'cons', 'fa-triangle-exclamation', 'text-inksoft')}</td>
+        <td class="py-3 px-3 text-[12.5px] border-l border-line align-top">${prosConsBlock(h2, 'cons', 'fa-triangle-exclamation', 'text-inksoft')}</td>
+      </tr>
+      <tr>
+        <th class="sticky left-0 z-10 bg-white"></th>
+        <td class="pt-4 px-3"><a href="${h1.link}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-display font-700 bg-ink hover:bg-purple text-white rounded-full px-4 py-2 transition-colors">Voir l'offre <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a></td>
+        <td class="pt-4 px-3"><a href="${h2.link}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-display font-700 bg-ink hover:bg-purple text-white rounded-full px-4 py-2 transition-colors">Voir l'offre <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a></td>
+      </tr>
+    </tbody>
+  </table>`;
+    }
+
+    function openCompareModal() {
+      if (compareState.size !== 2) return;
+      const [id1, id2] = [...compareState];
+      const h1 = HOSTS.find(h => h.id === id1);
+      const h2 = HOSTS.find(h => h.id === id2);
+      document.getElementById('compare-table-wrap').innerHTML = buildCompareTable(h1, h2);
+      const modal = document.getElementById('compare-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCompareModal() {
+      const modal = document.getElementById('compare-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('compare-open-btn').addEventListener('click', openCompareModal);
+    document.getElementById('compare-close-btn').addEventListener('click', closeCompareModal);
+    document.getElementById('compare-backdrop').addEventListener('click', closeCompareModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('compare-modal').classList.contains('hidden')) closeCompareModal();
+    });
+
+    render();
+  </script>
+</body>
+
+</html>
